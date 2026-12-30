@@ -89,6 +89,8 @@ export function registerAi({ handle, userDir, testBaseUrl }) {
       messages: req.messages,
       output_config: { effort: req.effort },
     };
+    // An answer in a given shape (JSON), e.g. a challenge for the learn package.
+    if (req.schema) params.output_config.format = { type: 'json_schema', schema: req.schema };
     // A chat resends the same file context each turn, so it's worth caching; edits and suggestions aren't reused.
     if (req.cache) params.cache_control = { type: 'ephemeral' };
     if (req.system) params.system = req.system;
@@ -119,6 +121,7 @@ export function registerAi({ handle, userDir, testBaseUrl }) {
       body: JSON.stringify({
         model: req.model,
         stream: true,
+        ...(req.schema && { format: req.schema }),
         messages: [
           ...(req.system ? [{ role: 'system', content: req.system }] : []),
           ...req.messages.map((m) => ({ role: m.role, content: textOf(m.content) })),
@@ -164,6 +167,7 @@ function validate(r) {
     if (!ok) throw new Error('Bad message content');
   }
   if (JSON.stringify(r.messages).length + (r.system?.length || 0) > MAX_REQUEST_CHARS) throw new Error('This request is too large to send. In a long chat, start a new one.');
+  if (r.schema != null && (typeof r.schema !== 'object' || Array.isArray(r.schema) || JSON.stringify(r.schema).length > 50_000)) throw new Error('Bad answer schema');
   const maxTokens = Number.isInteger(r.maxTokens) ? Math.min(Math.max(r.maxTokens, 256), 64000) : 16000;
   const effort = EFFORTS.has(r.effort) ? r.effort : 'medium';
   let ollamaUrl = 'http://127.0.0.1:11434';
@@ -173,7 +177,7 @@ function validate(r) {
     if (u.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname)) throw new Error('Ollama must run on this machine (http://127.0.0.1:…)');
     ollamaUrl = u.origin;
   }
-  return { provider, model: r.model, system: r.system || '', messages: r.messages, maxTokens, effort, ollamaUrl, cache: r.cache === true };
+  return { provider, model: r.model, system: r.system || '', messages: r.messages, maxTokens, effort, ollamaUrl, cache: r.cache === true, schema: r.schema || null };
 }
 
 // Typed SDK errors, most specific first, turned into something a person can act on.

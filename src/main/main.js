@@ -190,6 +190,8 @@ async function handleProtocol(request) {
         ? `default-src 'none'; script-src mide://pkg/${encodeURIComponent(pkg)}/`
         : "default-src 'none'";
     }
+    // Runs learners' code (packages/learn), so it may build functions from text, but it can't load or send anything.
+    if (url.host === 'app' && parts.join('/') === 'challenge-worker.js') headers['content-security-policy'] = "default-src 'none'; script-src 'unsafe-eval'";
     return new Response(body, { headers });
   } catch {
     return new Response('Not found', { status: 404 });
@@ -1087,7 +1089,7 @@ function buildMenu() {
     { role: 'windowMenu' },
     {
       role: 'help',
-      submenu: [cmd('Keyboard Cheat Sheet', 'help:cheat-sheet'), cmd('All Keybindings…', 'help:keybindings'), { type: 'separator' }, cmd('Plugin API Docs', 'help:plugin-docs'), cmd('Open Packages Folder', 'packages:open-folder'), ...(isMac ? [] : [{ type: 'separator' }, cmd('Check for Updates…', 'app:check-for-updates')])],
+      submenu: [cmd('Learn to Code', 'learn:home'), { type: 'separator' }, cmd('Keyboard Cheat Sheet', 'help:cheat-sheet'), cmd('All Keybindings…', 'help:keybindings'), { type: 'separator' }, cmd('Plugin API Docs', 'help:plugin-docs'), cmd('Open Packages Folder', 'packages:open-folder'), ...(isMac ? [] : [{ type: 'separator' }, cmd('Check for Updates…', 'app:check-for-updates')])],
     },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));

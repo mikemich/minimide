@@ -365,7 +365,7 @@ export class Dock extends Emitter {
   }
 
   show(id = this.activeId, { focus = false } = {}) {
-    if (id && this.views.has(id)) this.activeId = id;
+    if (id && this.views.has(id)) this.activeId = this.preferred = id; // views that are added later don't take its place
     this.visible = true;
     this.render();
     if (focus) this.views.get(this.activeId)?.focus?.();

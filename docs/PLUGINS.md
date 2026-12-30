@@ -292,6 +292,9 @@ mide.ui.addQuickOpenMode({
 const name = await mide.ui.prompt({ title: 'Name?', value: 'untitled', validate: (v) => v ? null : 'Required' });
 const token = await mide.ui.prompt({ title: 'Paste a token', secret: true });   // masked input
 const choice = await mide.ui.confirm({ message: 'Sure?', buttons: ['Yes', 'No'] }); // index
+mide.ui.renderMarkdown('Some **bold** text');       // a DocumentFragment; HTML in the text is escaped
+mide.ui.setHome(({ recentProjects, openProject }) => element); // what shows when nothing is open (packages/learn)
+mide.workspace.onDidChangeUserFiles((paths) => {}); // files in ~/.minimide changed
 const picked = await mide.ui.contextMenu([{ id: 'a', label: 'A', accelerator: 'Cmd+Shift+A' }, { type: 'separator' }, { id: 'b', label: 'B' }, { role: 'copy' }]);
 ```
 
@@ -433,10 +436,20 @@ const res = await mide.ai.request({
   system: 'You review code.',
   messages: [{ role: 'user', content: 'Is this function safe?' }],
   maxTokens: 16000, effort: 'medium',
+  // schema: {…},                      // a JSON Schema: the answer's text is then JSON in that shape
 }, { onText: (t) => output.append(t), signal: controller.signal });
 res.content;     // the answer's content blocks; send them back unchanged as the next assistant turn
 res.stopReason;  // 'end_turn', 'max_tokens', 'refusal'…  (res.refusal explains a refusal)
 await mide.ai.status(); // { savedKey, environmentKey }
+```
+
+To share the `ai` package's consent, key and model settings instead of asking again, use its service:
+
+```js
+mide.services.consume('ai', async (ai) => {
+  if (!await ai.ensureReady()) return;   // asks for consent and a key the first time
+  await mide.ai.request({ ...ai.options('chat'), system, messages });
+});
 ```
 
 ### styles, packages and misc

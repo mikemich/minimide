@@ -407,6 +407,29 @@ const SUITES = [
     }),
   },
   {
+    // The learn package with the fake Claude, and no project: the home screen, live tests, hints, stars, and
+    // challenges Claude writes (its first try is broken on purpose).
+    name: 'learn', home: 'learnh', timeout: 120,
+    server: (fixtures) => startFakeAnthropic(path.join(fixtures, 'learnh')),
+    expect: () => ({
+      'home.shown': true, 'home.next': 'Say hello', 'home.beads': 15, 'home.connected': true,
+      'start.tab': 'say-hello.js', 'start.sidebar': true, 'start.staysInFront': true, 'start.summary': '0 of 3 tests pass', 'start.got': '"Hello!"', 'start.expected': '"Hello, Ada!"', 'start.printed': 'Hello!',
+      'live.partial': '1 of 3 tests pass', 'live.syntax': 'The code doesn\'t run yet', 'live.syntaxLine': 2, 'live.loop': /line 2 never stops/, 'live.alive': true,
+      'hint.text': /Where does name need to show up/, 'hint.focused': true, 'hint.count': 1,
+      'claude.hint': 'Look at line 2: what does it return for 4?',
+      'claude.request': { schema: false, hasCode: true, hasResult: true, hasGiven: true, noSolution: true },
+      'solve.summary': 'All 3 tests pass', 'solve.stars': 1, 'solve.saved': true, 'solve.onDisk': true, 'solve.review': /Nothing worth changing/, 'solve.streak': 1,
+      'made.title': 'Double Trouble', 'made.requests': 2, 'made.schema': true, 'made.toldWhy': true, 'made.thinkingKept': 'sig-test-123', 'made.solved': true, 'made.listed': 1,
+      'impossible.requests': 3, 'impossible.told': /couldn't make one that works/, 'impossible.listed': 1,
+      'dropped.added': true, 'dropped.refused': /already passes/,
+      'solution.stars': 0, 'solution.shown': true, 'reset.starter': true,
+      'homeTab.opened': true, 'homeTab.back': true, 'homeTab.starsShown': true,
+      'sandbox.fetch': 'undefined', 'sandbox.indexedDB': 'undefined', 'sandbox.importBlocked': true, 'sandbox.native': 'undefined',
+      claudeCode: ['claude', true, 'claude-code-learn'], claudeMd: true,
+      errors: [],
+    }),
+  },
+  {
     // The AI package against a fake Anthropic API (test/fake-anthropic.mjs): nothing leaves the machine.
     name: 'ai', home: 'aih', project: 'aiproj', timeout: 300,
     server: (fixtures) => startFakeAnthropic(path.join(fixtures, 'aih')),

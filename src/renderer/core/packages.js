@@ -19,6 +19,7 @@ import { prettyBinding, normalizeBinding } from './keymap.js';
 import { parseJSONC } from './config.js';
 import { convertTheme } from './vscode-theme.js';
 import { aiClient } from './ai-client.js';
+import { renderMarkdown } from './markdown.js';
 import { convertSnippet } from './snippet.js';
 import { SandboxedPackage, loadSandboxedStyles } from './sandbox.js';
 import { symbolIcon } from './symbols.js';
@@ -418,6 +419,8 @@ export class PackageManager extends Emitter {
         /** Asks to trust the folder of `path` (default: the first folder that isn't trusted). */
         requestTrust: (path) => app.trust.prompt(path ? ws.folderFor(path) || path : undefined),
         onDidChangeFiles: (fn) => track(ws.on('files-changed', fn)),
+        /** Files in the user folder (~/.minimide) changed: (paths). */
+        onDidChangeUserFiles: (fn) => track(ws.on('user-files-changed', fn)),
         /** A file or folder was moved: (from, to). */
         onDidRenamePath: (fn) => track(ws.on('path-renamed', fn)),
         /** A document is about to be replaced by what is on disk (reason 'disk' or 'revert'): the last chance to keep its text. */
@@ -466,6 +469,10 @@ export class PackageManager extends Emitter {
         contextMenu: (items) => window.native.menu.popup(items),
         fuzzyFilter, fuzzyMatch, highlightMatches,
         setWelcomeTip: (tip) => track(app.addWelcomeTip(tip)),
+        /** What to show when no file is open, instead of the start screen: ({ recentProjects, openProject }) => element. */
+        setHome: (render) => track(app.setHome(render)),
+        /** Safe Markdown -> DocumentFragment, for short texts. codeBlock(code, lang) builds each code block. */
+        renderMarkdown: (text, codeBlock = (code) => h('pre', h('code', code))) => renderMarkdown(text, codeBlock),
         /** PNG data URL of the app icon drawn in the current theme's colors. */
         renderAppIcon: () => app.renderAppIcon?.() ?? null,
         /** Whether the OS reports a screen reader (or other assistive technology) in use. */

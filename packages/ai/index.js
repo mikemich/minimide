@@ -2,8 +2,6 @@
 // code, and (when you turn it on) suggestions as you type. Requests go through mide.ai, which
 // the main process runs so the API key never reaches this page. Nothing is sent until you ask,
 // and the first time you're shown what will be sent and where.
-import { renderMarkdown, firstCodeBlock } from './markdown.js';
-
 const CHAT_SYSTEM = `You are a coding assistant inside Minimide, a small code editor.
 A user message may start with a <context> block: the open file's path and language, the selected
 lines and the file's text. Use it to answer. Be concise and concrete. When you change code, show
@@ -18,8 +16,14 @@ const SUGGEST_SYSTEM = `You complete code at the <cursor/> marker. Reply with on
 insert at the cursor: no explanation, no code fences, and nothing that is already before or after
 the cursor. Keep it short: finish the current line, statement or small block.`;
 
+/** The text of the first fenced code block, or the whole answer when there is none. */
+function firstCodeBlock(text) {
+  const m = /^[ \t]*(`{3,}|~{3,})[^\n]*\n([\s\S]*?)(?:\n[ \t]*\1[ \t]*(?:\n|$)|(?![\s\S]))/m.exec(text);
+  return m ? m[2] : text.trim();
+}
+
 export function activate(mide) {
-  const { h, icon } = mide.ui;
+  const { h, icon, renderMarkdown } = mide.ui;
   const { EditorView, Decoration, WidgetType, keymap } = mide.cm.view;
   const { StateField, StateEffect, Prec } = mide.cm.state;
   const cfg = (key) => mide.config.get(`ai.${key}`);
@@ -48,7 +52,7 @@ export function activate(mide) {
         message: local ? 'Send code to your local model?' : 'Send code to Anthropic?',
         detail: (local
           ? 'AI features send the code you ask about to the Ollama model running on this computer. It doesn\'t leave your machine.'
-          : 'AI features send the code you ask about to Anthropic\'s API to get an answer: your question, the selected code and, unless you turn "Send the Open File" off, the rest of the open file. Edit and Fix always send the code around the selection.')
+          : 'AI features send the code you ask about to Anthropic\'s API to get an answer: your question, the selected code and, unless you turn "Send the Open File" off, the rest of the open file. Edit and Fix always send the code around the selection. Learn sends the challenge you\'re on, your code for it and which challenges you\'ve solved.')
           + '\n\nNothing is sent until you ask, and nothing is sent in the background unless you turn on "Suggest as You Type".',
         buttons: ['Continue', 'Cancel'],
       });
@@ -81,14 +85,14 @@ export function activate(mide) {
 
   // Claude Code is Anthropic's own coding agent. It signs in by itself, with a Claude plan (Pro or
   // Max) or an API key; this only starts it in a terminal in the project folder.
-  function openClaudeCode() {
+  function openClaudeCode({ cwd = null, title = 'Claude Code', key = 'claude-code' } = {}) {
     const terminal = mide.services.get('terminal');
     if (!terminal) return mide.notify.warn('The terminal is turned off', 'Turn on the Terminal package to run Claude Code.');
-    if (terminal.isRunning('claude-code')) return terminal.show('claude-code');
+    if (terminal.isRunning(key)) return terminal.show(key);
     terminal.run('claude', {
-      cwd: mide.workspace.getActiveFolder() || mide.user.home,
-      title: 'Claude Code',
-      key: 'claude-code',
+      cwd: cwd || mide.workspace.getActiveFolder() || mide.user.home,
+      title,
+      key,
       onExit: (code) => {
         // 127: the shell couldn't find the program.
         if (code === 127) mide.notify.info('Claude Code isn\'t installed', 'Install it with "npm install -g @anthropic-ai/claude-code", then run AI: Open Claude Code again.', { timeout: 0 });
@@ -164,7 +168,7 @@ export function activate(mide) {
         { label: `Suggest as You Type: ${suggest ? 'On' : 'Off'}`, detail: suggest ? 'Turn off' : 'Turn on (each pause in typing sends a request)', run: () => mide.config.set('ai.suggestAsYouType', !suggest) },
         { label: 'Set API Key…', run: setKey },
         { label: 'Choose Model…', detail: modelLabel(), run: chooseModel },
-        { label: 'Open Claude Code', detail: 'In a terminal; signs in with your Claude plan or a key', run: openClaudeCode },
+        { label: 'Open Claude Code', detail: 'In a terminal; signs in with your Claude plan or a key', run: () => openClaudeCode() },
       ],
       onSelect: (i) => i.run(),
     });
@@ -590,11 +594,28 @@ export function activate(mide) {
     'ai:toggle-suggest-as-you-type': { title: 'Toggle Suggest as You Type', category: 'AI', run: () => mide.config.set('ai.suggestAsYouType', !cfg('suggestAsYouType')) },
     'ai:choose-model': { title: 'Choose Model…', category: 'AI', run: chooseModel },
     'ai:set-key': { title: 'Set API Key…', category: 'AI', run: setKey },
-    'ai:open-claude-code': { title: 'Open Claude Code', category: 'AI', run: openClaudeCode },
+    'ai:open-claude-code': { title: 'Open Claude Code', category: 'AI', run: () => openClaudeCode() },
     'ai:clear-key': {
       title: 'Remove Saved API Key', category: 'AI',
       run: async () => { await mide.ai.clearKey(); mide.notify.info('Removed the saved API key'); },
     },
+  });
+
+  // For packages that build on the same connection (packages/learn): one consent, one key, one model setting.
+  mide.services.provide('ai', {
+    ensureReady,
+    options: modelOptions,
+    modelLabel,
+    /** Whether a request could be sent without asking for a key first. */
+    isConnected: async () => {
+      if (cfg('provider') === 'ollama') return true;
+      const status = await mide.ai.status();
+      return !!(status.savedKey || status.environmentKey);
+    },
+    setKey,
+    chooseModel,
+    openClaudeCode,
+    setBusy,
   });
 
   mide.subscriptions.add({ dispose: () => { chat.controller?.abort(); suggestController?.abort(); clearTimeout(typingTimer); } });

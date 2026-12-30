@@ -29,6 +29,7 @@ await esbuild.build({
 });
 
 await fs.cp('src/renderer/styles', `${out}/styles`, { recursive: true });
+await fs.copyFile('src/renderer/challenge-worker.js', `${out}/challenge-worker.js`);
 
 // Built-in packages, with the vendor files the desktop build copies in from node_modules.
 const manifests = [];

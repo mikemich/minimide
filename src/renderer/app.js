@@ -241,10 +241,7 @@ class App {
     for (const f of restore ? session?.folders || [] : []) if ((await window.native.fs.stat(f))?.isDir) await this.workspace.addFolder(f);
     if (restore && session?.workspace) await this.workspace.restore(session.workspace);
     this.sidebar.show(undefined);
-    this.welcomeEl = null;
-    this.workspace.welcome?.remove();
-    this.workspace.welcome = null;
-    this.workspace.updateEmptyState();
+    this.refreshWelcome();
   }
 
   /** Adds a folder to the window's project (asking about trust), or opens it as the project. */
@@ -400,6 +397,7 @@ class App {
   async onUserFilesChanged(paths) {
     const dir = this.userInfo.dir;
     const has = (name) => paths.includes(`${dir}/${name}`);
+    this.workspace.emit('user-files-changed', paths);
     if (has('config.json')) await this.config.reload();
     if (has('keymap.json')) { await this.loadUserKeymap(); notify.info('Keymap reloaded'); }
     if (has('styles.css') && this.userStylesEl) this.userStylesEl.href = userFileUrl('styles.css');
@@ -453,7 +451,21 @@ class App {
   }
 
   // --- welcome screen ------------------------------------------------------
+  /** A package's own screen for when nothing is open (mide.ui.setHome). */
+  setHome(render) {
+    this.renderHome = render;
+    this.refreshWelcome();
+    return { dispose: () => { if (this.renderHome === render) { this.renderHome = null; this.refreshWelcome(); } } };
+  }
+
+  refreshWelcome() {
+    this.workspace.welcome?.remove();
+    this.workspace.welcome = null;
+    this.workspace.updateEmptyState();
+  }
+
   renderWelcome() {
+    if (this.renderHome) return this.renderHome({ recentProjects: (this.state.recentProjects || []).slice(0, 6), openProject: (p) => this.openProject(p) });
     const kb = (id) => {
       const b = this.keymap.bindingsFor(id)[0];
       return b ? h('kbd', prettyBinding(b)) : null;
