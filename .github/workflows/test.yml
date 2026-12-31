@@ -13,12 +13,17 @@ jobs:
   test:
     name: e2e (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest]
+        os: [macos-latest, ubuntu-latest, windows-latest]
     steps:
+      # Keep files as committed: fixtures and expected results use LF line endings.
+      - name: Keep line endings (Windows)
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -49,8 +54,8 @@ jobs:
         if: runner.os == 'Linux'
         run: xvfb-run -a --server-args="-screen 0 1920x1080x24" npm test
 
-      - name: Test (macOS)
-        if: runner.os == 'macOS'
+      - name: Test (macOS and Windows)
+        if: runner.os != 'Linux'
         run: npm test
 
       # The browser demo (docs/try) is the same renderer with a stand-in for the Electron bridge.
@@ -59,8 +64,8 @@ jobs:
         # GitHub's Ubuntu runners can't use Chromium's sandbox (see test/run.mjs); it has to be off from launch.
         run: xvfb-run -a npm run test:web -- --no-sandbox
 
-      - name: Test the browser demo (macOS)
-        if: runner.os == 'macOS'
+      - name: Test the browser demo (macOS and Windows)
+        if: runner.os != 'Linux'
         run: npm run test:web
 
       - name: Upload logs and screenshots
