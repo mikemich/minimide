@@ -1,4 +1,4 @@
-// A small, safe Markdown renderer for answers: all text is escaped, links only open https pages
+// A small, safe Markdown renderer for short texts such as Claude's answers (mide.ui.renderMarkdown): all text is escaped, links only open https pages
 // in the browser, and each code block gets the buttons the caller passes in. It copes with
 // unfinished input, so it can render an answer while it streams in.
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -50,10 +50,4 @@ export function renderMarkdown(md, codeBlock) {
   }
   flush();
   return out;
-}
-
-/** The text of the first fenced code block, or the whole answer when there is none. */
-export function firstCodeBlock(text) {
-  const m = /^[ \t]*(`{3,}|~{3,})[^\n]*\n([\s\S]*?)(?:\n[ \t]*\1[ \t]*(?:\n|$)|(?![\s\S]))/m.exec(text);
-  return m ? m[2] : text.trim();
 }

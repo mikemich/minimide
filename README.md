@@ -4,10 +4,10 @@
 
 # Minimide
 
-**The editor you can read in an afternoon.**
+**A toy editor that teaches you to code.**
 
-A small, beautiful code editor in the spirit of Atom. Every feature is a package
-you can change while it runs.
+Small challenges whose tests run as you type, with hints when you're stuck. Connect Claude and it
+writes new ones for you. Underneath is a small, hackable editor in the spirit of Atom.
 
 [![MIT license](https://img.shields.io/badge/license-MIT-6aa8ff)](LICENSE)
 ![Platforms](https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-c792ea)
@@ -23,8 +23,8 @@ The browser demo can open any public GitHub repo, with edits kept in the tab: `h
 
 </div>
 
-Minimide's core is about 10,000 lines of plain JavaScript, and the whole editor, all 59
-built-in packages included, is about 27,000. The file tree, git panel, terminal, language
+Minimide's core is about 10,000 lines of plain JavaScript, and the whole editor, all 60
+built-in packages included, is about 28,000. The file tree, git panel, terminal, language
 servers, Vim mode and every theme are packages built on the same API you get, and they
 reload the moment you save. Make it yours.
 
@@ -35,6 +35,31 @@ curl -fsSL https://mikemich.github.io/minimide/install.sh | sh
 <a href="docs/media/theme-reel.mp4"><img src="docs/media/theme-reel.gif" alt="Minimide cycling through its 19 themes and 5 of its fonts, with the app icon changing to match" width="840"></a>
 
 *19 themes and 27 fonts, built in. Even the Dock icon follows your theme.*
+
+## Learn
+
+Minimide opens on a path of 15 JavaScript challenges, from saying hello to finding the bug in code an
+AI might have written. Pick one and type: the tests run at every pause and show what your code gave and
+what was expected. Hints come one at a time, and solving without them earns more stars.
+
+Connect Claude and it also:
+
+- **writes challenges** for whatever you want to practice, at the difficulty you pick. Minimide runs each
+  one before you see it: the solution has to pass its tests and the starting code has to fail one.
+- **hints at your own code**, without giving the answer away.
+- **reviews your solution** once it passes.
+
+There are three ways to connect:
+
+| | |
+| --- | --- |
+| **API key** | From [platform.claude.com](https://platform.claude.com/), billed by use. Kept encrypted on your computer. |
+| **Claude Code** | Signs in with your Claude plan and coaches you from a terminal inside Minimide. Challenges it writes show up in the app. |
+| **Local model** | Through [Ollama](https://ollama.com). Nothing leaves your computer. |
+
+The built-in path needs none of them. Your code runs in a sandboxed worker with no files and no network, and
+endless loops are stopped. Everything is saved as plain files in `~/.minimide/learn`. Just want the editor?
+Open a folder, or turn off **Show Home** in the Learn settings.
 
 ## Why
 
@@ -154,6 +179,7 @@ Forgot one? Hold `⌘` for a moment and every shortcut on screen gets a label: t
 | `⌘.` | Code actions / quick fix (LSP) |
 | `⌘R` / `⌥⌘P` | Go to symbol in file / in the whole project (LSP) |
 | `⌘/` | Toggle comment |
+| `⌘K ⌘C` / `⌘K ⌘U` / `⌘K ⌘J` | Learn: all challenges / next challenge / a hint |
 | `⌘I` / `⌘K ⌘I` / `⌥\` | AI: chat about your code / edit the selection (with a preview) / suggest code at the cursor |
 | `⇧⌥F` | Format document (LSP) |
 | `F8` / `⇧F8` | Next / previous problem, across files (from language servers and task output) |
@@ -177,6 +203,7 @@ Everything works without a mouse and is labelled for VoiceOver, NVDA and Orca: t
 | `command-palette` | Fuzzy-search every command, most recently used first |
 | `fuzzy-finder` | Open files and tabs by fuzzy name |
 | `find-in-project` | Regex / case-sensitive search and replace across the project |
+| `learn` | The home screen: coding challenges with tests that run as you type, hints and stars. With Claude connected, new challenges, hints about your code and reviews |
 | `ai` | Chat about your code, edit a selection with a side-by-side preview, fix the problem on a line, explain code and get suggestions at the cursor, with Claude (your own API key, stored encrypted and only ever used by the main process) or a local Ollama model. Nothing is sent until you ask, and it asks first. **AI: Open Claude Code** runs Anthropic's Claude Code in a terminal in your project, signed in with your Claude plan (Pro or Max) or a key |
 | `lsp` | Language servers: completions (with auto-import), diagnostics, hover with go-to links, signature help, go to / peek definition, references, rename, quick fixes with a 💡, formatting, file and project symbols, Problems panel |
 | `git` | Branch switcher, tree status, change markers in the editor gutter |

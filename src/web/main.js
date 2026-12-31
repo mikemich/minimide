@@ -35,7 +35,8 @@ ready().then(async () => {
     return;
   }
   if (repo.error) app.ui.notify.error("Couldn't open that repo", `${repo.error} The sample project is open instead.`, { timeout: 14000 });
-  if (!app.workspace.allItems().length) await app.workspace.open(`${PROJECT}/README.md`);
+  if (new URLSearchParams(location.search).has('learn')) await app.commands.run('learn:home'); // the website's "Start a challenge"
+  else if (!app.workspace.allItems().length) await app.workspace.open(`${PROJECT}/README.md`);
   app.ui.notify.info('This is Minimide, running in your browser', 'Your edits stay in this browser. Terminals, git and language servers need the desktop app.', {
     timeout: 9000,
     actions: [{ label: 'Download', run: () => window.open('https://github.com/mikemich/minimide/releases/latest', '_blank', 'noopener') }],

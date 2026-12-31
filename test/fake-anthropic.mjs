@@ -15,11 +15,30 @@ function lastUserText(messages) {
   return typeof m.content === 'string' ? m.content : m.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
 }
 
+// For the learn package. The first challenge it writes has a wrong solution, so the app has to run it, find that out and ask again.
+const DOUBLE = {
+  title: 'Double Trouble', topic: 'multiplying', difficulty: 'easy', brief: 'Finish `double(n)`: it returns twice the number. `double(4)` is `8`.',
+  starter: 'function double(n) {\n  return n;\n}\n\nconsole.log(double(4));\n', solution: 'function double(n) {\n  return n * 2;\n}\n',
+  tests: [{ name: 'Doubles four', call: 'double(4)', expected: '8' }, { name: 'Zero stays zero', call: 'double(0)', expected: '0' }],
+  hints: ['What is twice something?', 'Use `*`.', 'Return `n * 2`.'], takeaway: 'Multiplying is adding, only faster.',
+};
+function learnReply(system, body, text) {
+  if (system.includes('You write small coding challenges')) {
+    if (text.includes('IMPOSSIBLE') || (body.messages.length > 1 && body.messages[0].content.includes('IMPOSSIBLE'))) return { text: JSON.stringify({ ...DOUBLE, starter: DOUBLE.solution }) };
+    return { text: JSON.stringify(body.messages.length === 1 ? { ...DOUBLE, solution: 'function double(n) {\n  return n + 2;\n}\n' } : DOUBLE) };
+  }
+  if (system.includes('patient coding coach')) return { text: 'Look at **line 2**: what does it return for `4`?' };
+  if (system.includes('honest code reviewer')) return { text: 'Clear and short. Nothing worth changing.' };
+  return null;
+}
+
 function replyFor(body) {
   const system = typeof body.system === 'string' ? body.system : (body.system || []).map((b) => b.text).join('');
   const text = lastUserText(body.messages || []);
   if (body.model === 'claude-missing-model') return { status: 404, error: { type: 'not_found_error', message: 'model: claude-missing-model' } };
   if (text.includes('REFUSE')) return { refusal: 'This request was declined in the test.' };
+  const learn = learnReply(system, body, text);
+  if (learn) return learn;
   if (system.includes('<cursor/>')) return { text: 'return a + b;' };
   if (system.includes('<selection>')) {
     if (text.includes('Fix this problem')) return { text: '```js\nconst fixed = true;\n```' };

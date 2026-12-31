@@ -23,7 +23,8 @@ export const aiClient = {
   setKey: (key) => window.native.ai.setKey(key),
   clearKey: () => window.native.ai.clearKey(),
   /**
-   * request({ provider?, model, system?, messages, maxTokens?, effort?, ollamaUrl? }, { onText?, signal? })
+   * request({ provider?, model, system?, messages, maxTokens?, effort?, ollamaUrl?, schema? }, { onText?, signal? })
+   * (`schema` is a JSON Schema: the answer's text is then JSON in that shape)
    * resolves with { content, stopReason, refusal, model, usage } once the answer is complete, or
    * rejects with an Error whose `kind` is cancelled | auth | model | rate | network | request | api | other.
    */

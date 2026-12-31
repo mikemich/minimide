@@ -2,7 +2,7 @@
   "name": "minimide",
   "productName": "Minimide",
   "version": "0.6.2",
-  "description": "A small, beautiful, hackable editor.",
+  "description": "A toy editor that teaches you to code, and a small, hackable one underneath.",
   "author": "mikemich",
   "license": "MIT",
   "homepage": "https://github.com/mikemich/minimide",

@@ -270,6 +270,21 @@ app.whenReady().then(async () => {
     if (back.scratch !== 'hello') failures.push('the sample project lost its saved files');
     if (back.welcome) failures.push('the welcome card showed again');
 
+    // --- Learn works in the browser too, without Claude ----------------------------------------------
+    await visit('?learn', "document.querySelector('.learn-home .learn-next')");
+    const learn = await run(`(async () => {
+      const app = window.minimide;
+      const until = async (fn) => { for (let i = 0; i < 150; i++) { const v = fn(); if (v) return v; await new Promise((r) => setTimeout(r, 40)); } return null; };
+      const claude = document.querySelector('.learn-ask').textContent;
+      document.querySelector('.learn-next').click();
+      const words = (w) => until(() => document.querySelector('.learn-summary').textContent === w);
+      const failing = await words('0 of 3 tests pass');
+      const { view } = app.workspace.getActiveEditor();
+      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: 'const greet = (name) => "Hello, " + name + "!";' } });
+      return { failing, passing: await words('All 3 tests pass'), claude, ask: [...document.querySelectorAll('.learn-body button')].some((b) => /Claude|Review/.test(b.textContent) && !b.closest('[hidden]')) };
+    })()`);
+    if (!learn.failing || !learn.passing || !/In the desktop app, connect Claude/.test(learn.claude) || learn.ask) failures.push(`learn: ${JSON.stringify(learn)}`);
+
     clearTimeout(timer);
     if (errors.length) failures.push(...errors.map((e) => `console error: ${e}`));
     if (out.error) failures.push(out.error);

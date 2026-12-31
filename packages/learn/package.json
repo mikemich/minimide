@@ -1,0 +1,18 @@
+{
+  "name": "learn",
+  "displayName": "Learn",
+  "description": "Learn to code by doing: small challenges whose tests run as you type, with hints. Connect Claude and it writes challenges for what you want to practice, hints at your own code and reviews your solution.",
+  "version": "0.1.0",
+  "main": "index.js",
+  "styles": ["style.css"],
+  "keymap": {
+    "Mod-k Mod-c": "learn:home",
+    "Mod-k Mod-u": "learn:next",
+    "Mod-k Mod-j": "learn:hint"
+  },
+  "configSchema": {
+    "showHome": { "type": "boolean", "default": true, "title": "Start with Learn", "description": "Show the challenges when no file is open. Off shows the plain start screen." },
+    "runAsYouType": { "type": "boolean", "default": true, "title": "Run Tests as You Type", "description": "Run a challenge's tests whenever you pause. Off runs them when you save." },
+    "confetti": { "type": "boolean", "default": true, "title": "Confetti", "description": "A little celebration when every test passes. Never shown if your system asks for reduced motion." }
+  }
+}
